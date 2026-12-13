@@ -77,8 +77,8 @@ msgstr "Haz clic <a href=\"%s\" target=\"_blank\">AQUÍ</a> para instalar el <a 
 
 #: lktags-linkedin-insight-tags-admin.php:324
 #, php-format
-msgid "Click <a href=\"%s\" target=\"_blank\">HERE</a> to Install <a href=\"%2s\" target=\"_blank\">BIALTY Wordpress plugin</a> & auto-optimize all your alt texts for FREE"
-msgstr "Haz clic <a href=\"%s\" target=\"_blank\">AQUÍ</a> para instalar el <a href=\"%2s\" target=\"_blank\">complemento BIALTY Wordpress</a> y auto-optimizar todos tus textos alt GRATIS"
+msgid "Click <a href=\"%1$s\" target=\"_blank\">HERE</a> to Install <a href=\"%2$s\" target=\"_blank\">BIALTY Wordpress plugin</a> & auto-optimize all your alt texts for FREE"
+msgstr "Haz clic <a href=\"%1$s\" target=\"_blank\">AQUÍ</a> para instalar el <a href=\"%2$s\" target=\"_blank\">complemento BIALTY Wordpress</a> y auto-optimizar todos tus textos alt GRATIS"
 
 #: inc/faq.php:53
 msgid "Create an Ad Account."

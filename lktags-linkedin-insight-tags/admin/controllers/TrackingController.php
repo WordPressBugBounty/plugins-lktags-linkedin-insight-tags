@@ -3,60 +3,71 @@
 namespace Pagup\Lktags\Controllers;
 
 use Pagup\Lktags\Core\Option;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class TrackingController {
+    private $pending_partner_id = '';
+
     public function __construct() {
         add_action( 'wp_head', array(&$this, 'linkedin_pixel') );
+        add_action( 'wp_body_open', array( $this, 'linkedin_noscript' ) );
+        add_action( 'wp_footer', array( $this, 'linkedin_noscript' ) );
     }
 
     public function linkedin_pixel() {
         if ( Option::check( 'enable_lktags' ) && Option::check( 'lktags_id' ) ) {
             if ( class_exists( 'woocommerce' ) ) {
                 if ( !is_singular( 'product' ) && !is_cart() && !is_checkout() ) {
-                    echo $this->linkedin( Option::get( 'lktags_id' ) ) . "\n";
+                    $this->linkedin( Option::get( 'lktags_id' ) );
+                    echo "\n";
                 }
             } else {
-                echo $this->linkedin( Option::get( 'lktags_id' ) ) . "\n";
+                $this->linkedin( Option::get( 'lktags_id' ) );
+                echo "\n";
             }
         }
         if ( lktags_fs()->can_use_premium_code__premium_only() && Option::check( 'lktags_id' ) ) {
-            echo $this->linkedin_event();
+            $this->linkedin_event();
         }
     }
 
-    private function normalize_partner_id( $tag ) {
-        $tag = html_entity_decode( (string) $tag, ENT_QUOTES, 'UTF-8' );
-
-        if ( preg_match( '/^\s*(\d+)\s*$/', $tag, $matches ) ) {
-            return $matches[1];
-        }
-
-        if ( preg_match( '/_linkedin_partner_id\s*=\s*[\'"]?(\d+)[\'"]?/i', $tag, $matches ) ) {
-            return $matches[1];
-        }
-
-        if ( preg_match( '/[?&]pid=(\d+)/i', $tag, $matches ) ) {
-            return $matches[1];
-        }
-
-        return '';
-    }
-
+    /**
+     * Prints the LinkedIn base code when the setting holds a complete Partner ID, and keeps that
+     * ID for the noscript pixel printed in the body. Prints nothing otherwise.
+     */
     protected function linkedin( $tag ) {
-        $partner_id = $this->normalize_partner_id( $tag );
+        $partner_id = Option::parse_partner_id( $tag );
 
         if ( '' === $partner_id ) {
-            return '';
+            return;
+        }
+
+        $this->pending_partner_id = $partner_id;
+
+        printf(
+            "<!-- LinkedIn Insight Base Code --><script type='text/javascript'>_linkedin_partner_id = '%s';window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];window._linkedin_data_partner_ids.push(_linkedin_partner_id);</script><script type='text/javascript'>(function(l){if(!l){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[]}var s=document.getElementsByTagName('script')[0];var b=document.createElement('script');b.type='text/javascript';b.async=true;b.src='https://snap.licdn.com/li.lms-analytics/insight.min.js';s.parentNode.insertBefore(b,s)})(window.lintrk);</script><!-- End LinkedIn Insight Base Code -->",
+            esc_js( $partner_id )
+        );
+    }
+
+    public function linkedin_noscript() {
+        if ( '' === $this->pending_partner_id ) {
+            return;
         }
 
         $collect_url = add_query_arg(
             array(
-                'pid' => $partner_id,
+                'pid' => $this->pending_partner_id,
                 'fmt' => 'gif',
             ),
             'https://dc.ads.linkedin.com/collect/'
         );
-
-        return "<!-- LinkedIn Insight Base Code --><script type='text/javascript'>_linkedin_partner_id = '" . esc_js( $partner_id ) . "';window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];window._linkedin_data_partner_ids.push(_linkedin_partner_id);</script><script type='text/javascript'>(function(l){if(!l){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[]}var s=document.getElementsByTagName('script')[0];var b=document.createElement('script');b.type='text/javascript';b.async=true;b.src='https://snap.licdn.com/li.lms-analytics/insight.min.js';s.parentNode.insertBefore(b,s)})(window.lintrk);</script><noscript><img height='1' width='1' style='display:none;' alt='' src='" . esc_url( $collect_url ) . "' /></noscript><!-- End LinkedIn Insight Base Code -->";
+        // Themes may call both body hooks. Consume the ID on first output.
+        $this->pending_partner_id = '';
+        printf( '<noscript><img height="1" width="1" style="display:none;" alt="" src="%s" /></noscript>' . "\n", esc_url( $collect_url ) );
     }
 
     protected function linkedin_event() {
@@ -65,4 +76,4 @@ class TrackingController {
 
 }
 
-$TrackingControllers = new TrackingController();
+$lktags_tracking_controller = new TrackingController();

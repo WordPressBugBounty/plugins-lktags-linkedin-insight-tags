@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+?>
 <h2><span class="dashicons dashicons-media-text" style="margin-top: 6px; font-size: 24px;"></span> Lktags - Linkedin Insight Tags
     <?php echo  esc_html__( 'Settings', 'lktags-linkedin-insight-tags' ); ?>
 </h2>

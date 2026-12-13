@@ -2,6 +2,10 @@
 namespace Pagup\Lktags;
 use Pagup\Lktags\Core\Asset;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Settings {
 
     public function __construct()
@@ -106,4 +110,4 @@ class Settings {
     }
 }
 
-$settings = new Settings;
+$lktags_settings = new Settings;

@@ -3,8 +3,8 @@ Contributors: the-rock, pagup, freemius
 Tags: linkedin insight tag, linkedin advertising, linkedin ads, linkedin tag, linkedin conversion tracking
 Requires at least: 4.1
 Requires PHP: 5.6
-Tested up to: 7.1
-Stable tag: 1.2.14
+Tested up to: 7.2
+Stable tag: 1.2.15
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -233,6 +233,12 @@ This plugin installs the LinkedIn Insight Tag. AI visibility and crawler governa
 * [interpretive-governance.org](https://interpretive-governance.org/) - Formal versioned standard for interpretive governance.
 
 == Changelog ==
+
+= 1.2.15 =
+* Kept the saved Partner ID when a non-blank value is not the numeric ID, a LinkedIn pixel URL or the official Insight Tag code: such a value, conflicting IDs included, now shows a notice instead of saving a truncated ID. A blank or omitted field still removes the ID, without a notice.
+* Printed the noscript fallback pixel once in the page body, from wp_body_open or from the footer when the theme lacks that hook, so visitors without JavaScript no longer get head metadata moved into the body.
+* Restored compatibility with PHP 5.6, the minimum the plugin declares, when the settings are saved.
+* Brought the code in line with the WordPress.org Plugin Check: escaped output, literal text domain, translator comments, direct file access guards and a declared licence.
 
 = 1.2.14 =
 * Updated Freemius SDK to the latest version

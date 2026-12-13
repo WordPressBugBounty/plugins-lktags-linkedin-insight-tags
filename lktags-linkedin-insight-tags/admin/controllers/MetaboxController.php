@@ -4,6 +4,11 @@ namespace Pagup\Lktags\Controllers;
 
 use Pagup\Lktags\Core\Plugin;
 use Pagup\Lktags\Core\Request;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class MetaboxController {
     public function add_metabox() {
     }
@@ -24,4 +29,4 @@ class MetaboxController {
 
 }
 
-$metabox = new MetaboxController();
+$lktags_metabox_controller = new MetaboxController();

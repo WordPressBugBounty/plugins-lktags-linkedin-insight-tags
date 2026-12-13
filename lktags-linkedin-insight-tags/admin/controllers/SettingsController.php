@@ -5,48 +5,44 @@ namespace Pagup\Lktags\Controllers;
 use Pagup\Lktags\Core\Option;
 use Pagup\Lktags\Core\Plugin;
 use Pagup\Lktags\Core\Request;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class SettingsController {
     private $partner_id_error = '';
 
-    private function extract_partner_id( $raw_input ) {
-        $raw_input = (string) $raw_input;
-        $decoded_input = html_entity_decode( $raw_input, ENT_QUOTES, 'UTF-8' );
-
-        if ( preg_match( '/^\s*(\d+)\s*$/', $decoded_input, $matches ) ) {
-            return $matches[1];
-        }
-
-        if ( preg_match( '/_linkedin_partner_id\s*=\s*[\'"]?(\d+)[\'"]?/i', $decoded_input, $matches ) ) {
-            return $matches[1];
-        }
-
-        if ( preg_match( '/[?&]pid=(\d+)/i', $decoded_input, $matches ) ) {
-            return $matches[1];
-        }
-
-        return '';
-    }
-
-    private function sanitize_partner_id() {
-        if ( !isset( $_POST['lktags_id'] ) ) {
+    /**
+     * Partner ID to save. A value that is not a complete Partner ID keeps the saved value as it is and
+     * records the notice; an empty field clears it. Empty means made only of the spaces, tabs and line
+     * breaks that Option::parse_partner_id() trims: a vertical tab or a NUL byte is a refused value.
+     *
+     * @param array $request Unslashed settings request, read after the capability and nonce checks.
+     * @return string Digits only, or ''.
+     */
+    private function sanitize_partner_id( $request ) {
+        if ( !isset( $request['lktags_id'] ) ) {
             return '';
         }
 
-        $raw_input = wp_unslash( $_POST['lktags_id'] );
+        $raw_input = $request['lktags_id'];
 
-        if ( '' === trim( (string) $raw_input ) ) {
+        if ( is_string( $raw_input ) && '' === trim( $raw_input, " \t\r\n" ) ) {
             return '';
         }
 
-        $partner_id = $this->extract_partner_id( $raw_input );
+        $partner_id = Option::parse_partner_id( $raw_input );
 
         if ( '' !== $partner_id ) {
             return $partner_id;
         }
 
-        $this->partner_id_error = __( 'The LinkedIn Partner ID could not be extracted. Other settings were saved, but the previous Partner ID was kept. Enter only the numeric Partner ID or paste the official LinkedIn Insight Tag code.', Plugin::domain() );
+        $this->partner_id_error = __( 'The LinkedIn Partner ID could not be extracted. Other settings were saved, but the previous Partner ID was kept. Enter only the numeric Partner ID or paste the official LinkedIn Insight Tag code.', 'lktags-linkedin-insight-tags' );
 
-        return Option::check( 'lktags_id' ) ? Option::get( 'lktags_id' ) : '';
+        // Keep exactly what was saved, "0" included, which Option::check() reads as empty.
+        $saved = Option::all();
+        return ( is_array( $saved ) && isset( $saved['lktags_id'] ) && is_scalar( $saved['lktags_id'] ) ) ? (string) $saved['lktags_id'] : '';
     }
 
     public function add_settings() {
@@ -80,19 +76,21 @@ class SettingsController {
                 die( 'Sorry, not allowed...' );
             }
             check_admin_referer( 'lktags__settings', 'lktags__nonce' );
-            if ( !isset( $_POST['lktags__nonce'] ) || !wp_verify_nonce( $_POST['lktags__nonce'], 'lktags__settings' ) ) {
+            if ( !isset( $_POST['lktags__nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['lktags__nonce'] ) ), 'lktags__settings' ) ) {
                 die( 'Sorry, not allowed. Nonce doesn\'t verify' );
             }
+            // Read once, after the capability and nonce checks. Each field is validated below.
+            $request = wp_unslash( $_POST );
             $options = [
-                'enable_lktags'          => Request::post( 'enable_lktags', $safe ),
-                'lktags_id'              => $this->sanitize_partner_id(),
-                'lktags_woo'             => Request::post( 'lktags_woo', $safe ),
-                'lktags_remove_settings' => Request::post( 'lktags_remove_settings', $safe ),
-                'boost-robot'            => Request::post( 'boost-robot', $safe ),
-                'boost-alt'              => Request::post( 'boost-alt', $safe ),
-                'lktags-mobilook'        => Request::post( 'lktags-mobilook', $safe ),
-                'lktags-bigta'           => Request::post( 'lktags-bigta', $safe ),
-                'lktags-vidseo'          => Request::post( 'lktags-vidseo', $safe ),
+                'enable_lktags'          => Request::post( 'enable_lktags', $safe, $request ),
+                'lktags_id'              => $this->sanitize_partner_id( $request ),
+                'lktags_woo'             => Request::post( 'lktags_woo', $safe, $request ),
+                'lktags_remove_settings' => Request::post( 'lktags_remove_settings', $safe, $request ),
+                'boost-robot'            => Request::post( 'boost-robot', $safe, $request ),
+                'boost-alt'              => Request::post( 'boost-alt', $safe, $request ),
+                'lktags-mobilook'        => Request::post( 'lktags-mobilook', $safe, $request ),
+                'lktags-bigta'           => Request::post( 'lktags-bigta', $safe, $request ),
+                'lktags-vidseo'          => Request::post( 'lktags-vidseo', $safe, $request ),
             ];
             update_option( 'lktags', $options );
             // update options
@@ -104,14 +102,14 @@ class SettingsController {
         $options = new Option();
         $text_domain = Plugin::domain();
         $notification = new \Pagup\Lktags\Controllers\NotificationController();
-        echo $notification->support();
+        // The view prints the notice; support() returns nothing.
+        $notification->support();
         //set active class for navigation tabs
         $active_tab = ( isset( $_GET['tab'] ) && in_array( $_GET['tab'], $safe ) ? sanitize_key( $_GET['tab'] ) : 'lktags-settings' );
-        //Plugin::dd($_POST);
-        //var_dump(Option::all());
         // purchase notification
         $purchase_url = "options-general.php?page=lktags-pricing";
-        $get_pro = sprintf( wp_kses( __( '<a href="%s">Get Pro version</a> to enable', $text_domain ), array(
+        /* translators: %s: URL of the pricing page. */
+        $get_pro = sprintf( wp_kses( __( '<a href="%s">Get Pro version</a> to enable', 'lktags-linkedin-insight-tags' ), array(
             'a' => array(
                 'href'   => array(),
                 'target' => array(),
@@ -134,4 +132,4 @@ class SettingsController {
 
 }
 
-$settings = new SettingsController();
+$lktags_settings_controller = new SettingsController();
