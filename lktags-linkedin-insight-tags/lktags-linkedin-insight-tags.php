@@ -4,7 +4,7 @@
 * Plugin Name: Lktags - Linkedin Insight Tags
 * Description: Add the LinkedIn Insight Tag to WordPress without editing theme files. Paste your Partner ID, enable the tag, and keep your B2B tracking setup simple.
 * Author: Pagup
-* Version: 1.2.15
+* Version: 1.2.16
 * Requires at least: 4.1
 * Requires PHP: 5.6
 * Author URI: https://pagup.com/

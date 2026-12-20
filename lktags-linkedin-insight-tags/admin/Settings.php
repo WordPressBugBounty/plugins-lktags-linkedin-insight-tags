@@ -37,7 +37,7 @@ class Settings {
 
     public function setting_link( $links ) {
 
-        array_unshift( $links, '<a href="options-general.php?page=lktags">Settings</a>' );
+        array_unshift( $links, '<a href="options-general.php?page=lktags">' . esc_html__( 'Settings', 'lktags-linkedin-insight-tags' ) . '</a>' );
 
         return $links;
     }

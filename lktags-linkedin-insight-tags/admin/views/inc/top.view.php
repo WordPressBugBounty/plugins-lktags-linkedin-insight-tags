@@ -8,6 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 </h2>
 
 <h2 class="nav-tab-wrapper">
-    <a href="<?php echo esc_url( '?page=lktags&tab=lktags-settings' ); ?>" class="nav-tab <?php echo $active_tab == 'lktags-settings' ? 'nav-tab-active' : ''; ?>">Settings</a>
-    <a href="<?php echo esc_url( '?page=lktags&tab=lktags-faq' ); ?>" class="nav-tab <?php echo $active_tab == 'lktags-faq' ? 'nav-tab-active' : ''; ?>">FAQ</a>
+    <a href="<?php echo esc_url( '?page=lktags&tab=lktags-settings' ); ?>" class="nav-tab <?php echo $active_tab == 'lktags-settings' ? 'nav-tab-active' : ''; ?>"><?php echo esc_html__( 'Settings', 'lktags-linkedin-insight-tags' ); ?></a>
+    <a href="<?php echo esc_url( '?page=lktags&tab=lktags-faq' ); ?>" class="nav-tab <?php echo $active_tab == 'lktags-faq' ? 'nav-tab-active' : ''; ?>"><?php echo esc_html__( 'FAQ', 'lktags-linkedin-insight-tags' ); ?></a>
 </h2>

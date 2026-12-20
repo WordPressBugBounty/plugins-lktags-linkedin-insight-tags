@@ -94,6 +94,15 @@ input:checked+.lktags-slider:before {
     display: inline-block;
 }
 
+/* Keep the help icon inside its column beside the Partner ID field. */
+.lktags-containter .lktags-tooltip .dashicons-editor-help {
+    font-size: 28px;
+    width: 1em;
+    height: 1em;
+    margin: 0 4px 0 0;
+    vertical-align: middle;
+}
+
 /* Tooltip text */
 .lktags-tooltip .lktags-tooltiptext {
     visibility: hidden;
@@ -175,7 +184,7 @@ input:checked+.lktags-slider:before {
 
 .lktags-readiness-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
     gap: 12px;
     margin: 8px 0 16px;
 }
@@ -200,6 +209,7 @@ input:checked+.lktags-slider:before {
 
 .lktags-readiness-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
@@ -786,6 +796,17 @@ input:checked+.lktags-slider:before {
 
 .lktags-alert.lktags-warning {
     background-color: #dba617;
+    /* Dark text: white on #dba617 contrasts at 2.2:1, #1d2327 at 7.2:1 (Codex review of 1.2.16, C08). */
+    color: #1d2327;
+}
+
+.lktags-alert.lktags-warning a,
+.lktags-alert.lktags-warning .closebtn {
+    color: #1d2327;
+}
+
+.lktags-alert.lktags-warning .closebtn:hover {
+    color: #000;
 }
 
 .lktags-sidebar {

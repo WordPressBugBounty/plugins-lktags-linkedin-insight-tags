@@ -21,6 +21,49 @@ class Option
         return isset($option[$key]) && !empty($option[$key]);
     }
 
+    /**
+     * The saved value of a setting as text, for display only: "0" stays "0", where check() reads it
+     * as empty. '' when the setting is missing or is not a scalar. Never validate this text: see
+     * partner_id_state().
+     *
+     * @param string $key Setting key.
+     * @return string
+     */
+    public static function raw( $key ) {
+        $option = static::all();
+        if ( ! is_array( $option ) || ! isset( $option[ $key ] ) || ! is_scalar( $option[ $key ] ) ) {
+            return '';
+        }
+        // A text input posts its value even when only another setting changed. Keep an
+        // imported true or whole float distinguishable from a valid sequence of digits.
+        $value = $option[ $key ];
+        if ( true === $value ) {
+            return 'true';
+        }
+        $text = (string) $value;
+        return is_float( $value ) && preg_match( '/\A[0-9]+\z/', $text ) ? $text . '.0' : $text;
+    }
+
+    /**
+     * State of a saved Partner ID for the settings screen, read from the stored value itself with the
+     * parser that the tag uses, never from the text raw() returns (Codex review of 1.2.16, C03: a saved
+     * true read "1", a saved float 864209.0 read "864209", both printed no tag and showed no notice).
+     *
+     * @param string $key Setting key.
+     * @return string 'empty' when nothing is saved: missing, null, false, or text made only of the
+     *                spaces, tabs and line breaks that parse_partner_id() trims; 'invalid' when the
+     *                parser refuses the saved value, a boolean true, a float or a non-scalar value
+     *                included; '' when the tag can use it.
+     */
+    public static function partner_id_state( $key ) {
+        $option = static::all();
+        $value  = ( is_array( $option ) && array_key_exists( $key, $option ) ) ? $option[ $key ] : null;
+        if ( null === $value || false === $value || ( is_string( $value ) && '' === trim( $value, " \t\r\n" ) ) ) {
+            return 'empty';
+        }
+        return '' === static::parse_partner_id( $value ) ? 'invalid' : '';
+    }
+
     public static function valid($option, $val)
     {
         return static::check($option) && static::get($option) == $val;

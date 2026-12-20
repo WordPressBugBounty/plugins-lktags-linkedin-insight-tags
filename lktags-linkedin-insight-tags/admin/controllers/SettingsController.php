@@ -19,7 +19,7 @@ class SettingsController {
      * breaks that Option::parse_partner_id() trims: a vertical tab or a NUL byte is a refused value.
      *
      * @param array $request Unslashed settings request, read after the capability and nonce checks.
-     * @return string Digits only, or ''.
+     * @return mixed Digits on success, '' to clear, or the original value on refusal.
      */
     private function sanitize_partner_id( $request ) {
         if ( !isset( $request['lktags_id'] ) ) {
@@ -40,15 +40,15 @@ class SettingsController {
 
         $this->partner_id_error = __( 'The LinkedIn Partner ID could not be extracted. Other settings were saved, but the previous Partner ID was kept. Enter only the numeric Partner ID or paste the official LinkedIn Insight Tag code.', 'lktags-linkedin-insight-tags' );
 
-        // Keep exactly what was saved, "0" included, which Option::check() reads as empty.
+        // A cast here could turn a rejected boolean or float into a working Partner ID.
         $saved = Option::all();
-        return ( is_array( $saved ) && isset( $saved['lktags_id'] ) && is_scalar( $saved['lktags_id'] ) ) ? (string) $saved['lktags_id'] : '';
+        return ( is_array( $saved ) && array_key_exists( 'lktags_id', $saved ) ) ? $saved['lktags_id'] : '';
     }
 
     public function add_settings() {
         add_options_page(
-            'Linkedin Insight Tags Settings',
-            'Linkedin Insight Tag',
+            __( 'Linkedin Insight Tags Settings', 'lktags-linkedin-insight-tags' ),
+            __( 'Linkedin Insight Tag', 'lktags-linkedin-insight-tags' ),
             'manage_options',
             'lktags',
             array(&$this, 'page')

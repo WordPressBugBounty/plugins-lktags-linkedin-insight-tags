@@ -73,9 +73,7 @@ echo esc_html__( 'This feature adds the LinkedIn base code to regular public pag
                         <div class="lktags-row">
 
                             <div class="lktags-column col-4">
-                                <span class="lktags-label"><?php 
-echo esc_html__( 'Enter LinkedIn Insight TAG ID', 'lktags-linkedin-insight-tags' );
-?></span>
+                                <label for="lktags_id" class="lktags-label"><?php echo esc_html__( 'Enter LinkedIn Insight TAG ID', 'lktags-linkedin-insight-tags' ); ?></label>
                                 &nbsp;
                                 <div class="lktags-tooltip">
                                     <span class="dashicons dashicons-editor-help"></span>
@@ -86,21 +84,38 @@ echo esc_html__( 'Please refer to FAQ section : How to find your TAG ID - Please
                             </div>
 
                             <div class="lktags-column col-8">
-                                <input type="text" name="lktags_id" id="lktags_id" class="lktags-field" value="<?php 
-if ( $options::check( 'lktags_id' ) ) {
-    echo esc_attr( $options::get( 'lktags_id' ) );
-}
-?>" placeholder="1234567890">
+                                <?php
+                                $lktags_saved_id = $options::raw( 'lktags_id' );
+                                $lktags_id_state = $options::partner_id_state( 'lktags_id' );
+                                // Text inputs drop line breaks and esc_attr() preserves entities that the
+                                // browser decodes. Either can turn an invalid paste into digits on save.
+                                if ( 'invalid' === $lktags_id_state && false !== strpbrk( $lktags_saved_id, "\r\n&" ) ) {
+                                    ?>
+                                    <textarea name="lktags_id" id="lktags_id" class="lktags-field" rows="3" placeholder="1234567890">
+<?php echo esc_textarea( $lktags_saved_id ); ?></textarea>
+                                <?php } else { ?>
+                                    <input type="text" name="lktags_id" id="lktags_id" class="lktags-field" value="<?php echo esc_attr( $lktags_saved_id ); ?>" placeholder="1234567890">
+                                <?php } ?>
 
-                                <?php 
-if ( $options::check( 'enable_lktags' ) && !$options::check( 'lktags_id' ) ) {
+                                <?php
+if ( 'empty' === $lktags_id_state ) {
+    if ( $options::check( 'enable_lktags' ) ) {
+        ?>
+
+                                    <div class="lktags-alert lktags-warning"><span class="closebtn">&times;</span><?php
+        echo esc_html__( 'It seems you enabled LinkedIn Insight tag above but forgot to enter TAG ID. Please make sure to enter TAG ID otherwise it won\'t work.', 'lktags-linkedin-insight-tags' );
+        ?></div>
+
+                                <?php
+    }
+} elseif ( 'invalid' === $lktags_id_state ) {
     ?>
 
-                                    <div class="lktags-alert lktags-warning"><span class="closebtn">&times;</span><?php 
-    echo esc_html__( 'It seems you enabled LinkedIn Insight tag above but forgot to enter TAG ID. Please make sure to enter TAG ID otherwise it won\'t work.', 'lktags-linkedin-insight-tags' );
+                                    <div class="lktags-alert lktags-warning lktags-invalid-id"><span class="closebtn">&times;</span><?php
+    echo esc_html__( 'The saved Partner ID is not valid, so the LinkedIn Insight Tag is not printed. Enter the numeric Partner ID.', 'lktags-linkedin-insight-tags' );
     ?></div>
 
-                                <?php 
+                                <?php
 }
 ?>
                             </div>

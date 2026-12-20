@@ -4,7 +4,7 @@ Tags: linkedin insight tag, linkedin advertising, linkedin ads, linkedin tag, li
 Requires at least: 4.1
 Requires PHP: 5.6
 Tested up to: 7.2
-Stable tag: 1.2.15
+Stable tag: 1.2.16
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -233,6 +233,12 @@ This plugin installs the LinkedIn Insight Tag. AI visibility and crawler governa
 * [interpretive-governance.org](https://interpretive-governance.org/) - Formal versioned standard for interpretive governance.
 
 == Changelog ==
+
+= 1.2.16 =
+* The settings now show the saved Partner ID, including "0", and warn you if it is invalid. Saving other settings or entering an invalid replacement no longer turns an invalid saved value into an active tag. You can still clear the ID by leaving the field blank.
+* Printed the premium WooCommerce conversion events and page-level custom events only on pages that carry the LinkedIn base code, that is, with tracking enabled and a valid Partner ID.
+* Regenerated the translation catalogues from the code: the German, Spanish, French, Portuguese and Russian translations now cover every string, the Partner ID notices, the page title and the tabs included.
+* Made the warnings of the Partner ID field easier to read, with dark text on their yellow background.
 
 = 1.2.15 =
 * Kept the saved Partner ID when a non-blank value is not the numeric ID, a LinkedIn pixel URL or the official Insight Tag code: such a value, conflicting IDs included, now shows a notice instead of saving a truncated ID. A blank or omitted field still removes the ID, without a notice.

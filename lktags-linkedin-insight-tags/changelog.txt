@@ -1,5 +1,11 @@
 Lktags - Linkedin Insight Tags changelog
 
+= 1.2.16 =
+* The settings now show the saved Partner ID, including "0", and warn you if it is invalid. Saving other settings or entering an invalid replacement no longer turns an invalid saved value into an active tag. You can still clear the ID by leaving the field blank.
+* Printed the premium WooCommerce conversion events and page-level custom events only on pages that carry the LinkedIn base code, that is, with tracking enabled and a valid Partner ID.
+* Regenerated the translation catalogues from the code: the German, Spanish, French, Portuguese and Russian translations now cover every string, the Partner ID notices, the page title and the tabs included.
+* Made the warnings of the Partner ID field easier to read, with dark text on their yellow background.
+
 = 1.2.15 =
 * Kept the saved Partner ID when a non-blank value is not the numeric ID, a LinkedIn pixel URL or the official Insight Tag code: such a value, conflicting IDs included, now shows a notice instead of saving a truncated ID. A blank or omitted field still removes the ID, without a notice.
 * Printed the noscript fallback pixel once in the page body, from wp_body_open or from the footer when the theme lacks that hook, so visitors without JavaScript no longer get head metadata moved into the body.
